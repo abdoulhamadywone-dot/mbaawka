@@ -1,6 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "../core/Presets.h"
+#include "../core/Journal.h"
 
 using namespace mbaawka;
 
@@ -17,10 +18,13 @@ MbaawkaProcessor::MbaawkaProcessor()
                          .withInput("Input", juce::AudioChannelSet::stereo(), true)
                          .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "MBAAWKA", params::createLayout()) {
+    journal::start();
+    journal::note("plugin created");
     apvts.addParameterListener(params::kIntensity, this);
 }
 
 MbaawkaProcessor::~MbaawkaProcessor() {
+    journal::note("plugin removed");
     apvts.removeParameterListener(params::kIntensity, this);
     cancelPendingUpdate();
     pool.removeAllJobs(true, 8000);
@@ -35,6 +39,9 @@ bool MbaawkaProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const 
 }
 
 void MbaawkaProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) {
+    prepared.store(false);
+    if (! (sampleRate >= 8000.0 && sampleRate <= 768000.0)) sampleRate = 44100.0;   // a host may announce 0 before the real rate
+    samplesPerBlock = juce::jlimit(1, 65536, samplesPerBlock);
     sampleRateNow = sampleRate;
     eng.prepare(sampleRate, samplesPerBlock);
     setLatencySamples(eng.latency());
@@ -48,6 +55,9 @@ void MbaawkaProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) {
     refInR.assign(chunk * 9 + 64, 0.0f);
     for (auto& i : refInterp) i.reset();
     lastHostTime = -1.0;
+    prepared.store(true);
+    journal::note("prepared: %.0f Hz, %d samples, latency %d, in %d ch, out %d ch", sampleRate, samplesPerBlock, eng.latency(),
+                  getTotalNumInputChannels(), getTotalNumOutputChannels());
 }
 
 dsp::EngineParams MbaawkaProcessor::currentParams() const {
@@ -94,6 +104,8 @@ void MbaawkaProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     const int inCh = getTotalNumInputChannels(), outCh = getTotalNumOutputChannels();
     if (n <= 0 || outCh <= 0) return;
     if (inCh == 0) { buffer.clear(); return; }
+    if (scratchPre.empty() || ! prepared.load()) return;   // the host has not prepared the plugin yet: let the audio through
+    if (! firstBlockNoted.exchange(true)) journal::note("first audio block: %d samples, %d/%d channels", n, inCh, outCh);
     const auto p = currentParams();
     juce::Optional<juce::AudioPlayHead::PositionInfo> pos;
     if (auto* ph = getPlayHead()) pos = ph->getPosition();
@@ -510,13 +522,16 @@ void MbaawkaProcessor::getStateInformation(juce::MemoryBlock& destData) {
 }
 
 void MbaawkaProcessor::setStateInformation(const void* data, int sizeInBytes) {
+    journal::note("project data received: %d bytes", sizeInBytes);
     if (auto xml = getXmlFromBinary(data, sizeInBytes)) {
         auto tree = juce::ValueTree::fromXml(*xml);
         if (! tree.hasType(apvts.state.getType())) return;
-        uiScale = (float) tree.getProperty("uiScale", uiScale);
-        displayMode = (int) tree.getProperty("displayMode", displayMode);
-        analyserMode = (int) tree.getProperty("analyserMode", analyserMode);
-        currentProgram = (int) tree.getProperty("program", currentProgram);
+        // a project may come from another version or be damaged: every value is kept in range
+        const double sc = (double) tree.getProperty("uiScale", uiScale);
+        uiScale = std::isfinite(sc) ? juce::jlimit(0.6f, 1.4f, (float) sc) : 0.85f;
+        displayMode = juce::jlimit(0, 2, (int) tree.getProperty("displayMode", displayMode));
+        analyserMode = juce::jlimit(0, 2, (int) tree.getProperty("analyserMode", analyserMode));
+        currentProgram = juce::jlimit(0, juce::jmax(0, getNumPrograms() - 1), (int) tree.getProperty("program", currentProgram));
         const juce::String refPath = tree.getProperty("reference", {}).toString();
         apvts.replaceState(tree);
         if (refPath.isNotEmpty() && refPath != referencePath()) {
@@ -527,6 +542,9 @@ void MbaawkaProcessor::setStateInformation(const void* data, int sizeInBytes) {
     }
 }
 
-juce::AudioProcessorEditor* MbaawkaProcessor::createEditor() { return new MbaawkaEditor(*this); }
+juce::AudioProcessorEditor* MbaawkaProcessor::createEditor() {
+    journal::note("window: opening");
+    return new MbaawkaEditor(*this);
+}
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new MbaawkaProcessor(); }

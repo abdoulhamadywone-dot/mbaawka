@@ -5,7 +5,7 @@
 ; Build: iscc installer\mbaawka.iss  (after installer\build_windows.ps1 has built x64 and x86)
 
 #define MyAppName "MBAAWKA"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.1.1"
 #define MyAppPublisher "Diagnostic Music (Khus)"
 #define PluginFile "MBAAWKA.vst3"
 #define Build64 "..\build\x64\Mbaawka_artefacts\Release"

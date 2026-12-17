@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(Mbaawka
-    VERSION 1.1.0
+    VERSION 1.1.1
     DESCRIPTION "MBAAWKA — suite de mastering. Made By Diagnostic Music (Khus)"
     LANGUAGES C CXX)
 
@@ -62,6 +62,7 @@ target_sources(Mbaawka PRIVATE
     src/plugin/PluginEditor.cpp
     src/core/Lang.cpp
     src/core/Updater.cpp
+    src/core/Journal.cpp
     src/ui/Style.cpp
     src/ui/Displays.cpp
     src/ui/Panels.cpp)
@@ -75,6 +76,11 @@ target_compile_definitions(Mbaawka PUBLIC
     JUCE_USE_CURL=0
     JUCE_APPLICATION_NAME_STRING="$<TARGET_PROPERTY:Mbaawka,JUCE_PRODUCT_NAME>"
     JUCE_APPLICATION_VERSION_STRING="$<TARGET_PROPERTY:Mbaawka,JUCE_VERSION>")
+
+# a linker map next to the Windows plugin: turns the addresses of a crash journal into function names
+if(MSVC)
+    target_link_options(Mbaawka_VST3 PRIVATE /MAP)
+endif()
 
 target_link_libraries(Mbaawka PRIVATE
     MbaawkaCore
@@ -121,17 +127,27 @@ endif()
 if(MBAAWKA_BUILD_TESTS)
     juce_add_console_app(MbaawkaProcessorTest PRODUCT_NAME "MBAAWKA Processor Test")
     target_sources(MbaawkaProcessorTest PRIVATE
-        tests/ProcessorTest.cpp src/plugin/PluginProcessor.cpp src/plugin/PluginEditor.cpp src/core/Lang.cpp src/core/Updater.cpp
+        tests/ProcessorTest.cpp src/plugin/PluginProcessor.cpp src/plugin/PluginEditor.cpp src/core/Lang.cpp src/core/Updater.cpp src/core/Journal.cpp
         src/ui/Style.cpp src/ui/Displays.cpp src/ui/Panels.cpp)
     target_compile_definitions(MbaawkaProcessorTest PRIVATE
         JucePlugin_VersionString="${PROJECT_VERSION}" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
         JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_USE_MP3AUDIOFORMAT=1 MBAAWKA_UPDATE_NO_AUTOCHECK=1 MBAAWKA_UPDATE_NO_LAUNCH=1)
     target_link_libraries(MbaawkaProcessorTest PRIVATE MbaawkaCore juce::juce_audio_utils juce::juce_dsp juce::juce_cryptography juce::juce_recommended_config_flags)
     add_test(NAME MbaawkaProcessor COMMAND MbaawkaProcessorTest)
+    # the plugin's life in a host: window before audio, odd blocks, every rate, mono, damaged projects, many copies
+    juce_add_console_app(MbaawkaLifecycleTest PRODUCT_NAME "MBAAWKA Lifecycle Test")
+    target_sources(MbaawkaLifecycleTest PRIVATE
+        tests/LifecycleTest.cpp src/plugin/PluginProcessor.cpp src/plugin/PluginEditor.cpp src/core/Lang.cpp src/core/Updater.cpp src/core/Journal.cpp
+        src/ui/Style.cpp src/ui/Displays.cpp src/ui/Panels.cpp)
+    target_compile_definitions(MbaawkaLifecycleTest PRIVATE
+        JucePlugin_VersionString="${PROJECT_VERSION}" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
+        JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_USE_MP3AUDIOFORMAT=1 MBAAWKA_UPDATE_NO_AUTOCHECK=1 MBAAWKA_UPDATE_NO_LAUNCH=1)
+    target_link_libraries(MbaawkaLifecycleTest PRIVATE MbaawkaCore juce::juce_audio_utils juce::juce_dsp juce::juce_cryptography juce::juce_recommended_config_flags)
+    add_test(NAME MbaawkaLifecycle COMMAND MbaawkaLifecycleTest)
     # screenshots of the interface (not a test: run by hand with MBAAWKA_SHOTS=<folder>)
     juce_add_console_app(MbaawkaShots PRODUCT_NAME "MBAAWKA Shots")
     target_sources(MbaawkaShots PRIVATE
-        tests/Screenshots.cpp src/plugin/PluginProcessor.cpp src/plugin/PluginEditor.cpp src/core/Lang.cpp src/core/Updater.cpp
+        tests/Screenshots.cpp src/plugin/PluginProcessor.cpp src/plugin/PluginEditor.cpp src/core/Lang.cpp src/core/Updater.cpp src/core/Journal.cpp
         src/ui/Style.cpp src/ui/Displays.cpp src/ui/Panels.cpp)
     target_compile_definitions(MbaawkaShots PRIVATE
         JucePlugin_VersionString="${PROJECT_VERSION}" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0

@@ -9,7 +9,7 @@ juce::Font spaced(float size, float kerning, bool bold) { return font(size, bold
 
 const juce::Image& brushedTexture() {
     static const juce::Image img = [] {
-        juce::Image im(juce::Image::ARGB, 96, 12, true);
+        juce::Image im(juce::Image::ARGB, 96, 12, true, juce::SoftwareImageType());   // plain memory: no GPU resource kept in a static
         juce::Random rnd(1234);
         for (int y = 0; y < im.getHeight(); ++y)
             for (int x = 0; x < im.getWidth(); ++x) {
@@ -24,7 +24,7 @@ const juce::Image& brushedTexture() {
 
 const juce::Image& brushedLightTexture() {
     static const juce::Image img = [] {
-        juce::Image im(juce::Image::ARGB, 128, 16, true);
+        juce::Image im(juce::Image::ARGB, 128, 16, true, juce::SoftwareImageType());
         juce::Random rnd(4321);
         for (int y = 0; y < im.getHeight(); ++y) {
             const float rowShade = rnd.nextFloat();          // long horizontal brush strokes

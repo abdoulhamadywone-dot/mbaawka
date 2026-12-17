@@ -139,6 +139,7 @@ private:
     std::atomic<int> captureWrite { 0 }, captureTarget { 0 };
     std::atomic<AssistantState> assistState { AssistantState::Idle };
     std::atomic<bool> analysisRunning { false };
+    std::atomic<bool> prepared { false }, firstBlockNoted { false };
     std::atomic<float> analysisProg { 0.0f };
     juce::ThreadPool pool { 1 };
     mutable std::mutex diagLock;

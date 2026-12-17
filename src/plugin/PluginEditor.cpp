@@ -2,6 +2,7 @@
 #include "../core/Lang.h"
 #include "../core/Params.h"
 #include "../core/Presets.h"
+#include "../core/Journal.h"
 
 using namespace mbaawka;
 using namespace mbaawka::ui;
@@ -197,6 +198,7 @@ juce::String MbaawkaContent::warning() const {
 }
 
 void MbaawkaContent::paint(juce::Graphics& g) {
+    if (! firstPaintNoted) { firstPaintNoted = true; mbaawka::journal::note("window: first drawing"); }
     const float W = (float) kW, H = (float) kH;
     // the frame behind the plates: a slightly darker satin aluminium
     juce::ColourGradient bg(juce::Colour(0xffcfccc5), 0, 0, juce::Colour(0xffb9b5ac), W, H, false);
@@ -366,9 +368,25 @@ MbaawkaEditor::MbaawkaEditor(MbaawkaProcessor& p) : AudioProcessorEditor(p), pro
     resized();
     content.checkUpdatesOnOpen();
     startTimerHz(30);
+    mbaawka::journal::note("window: built (%d x %d)", getWidth(), getHeight());
+}
+
+// On Windows the window is drawn by the classic software renderer rather than Direct2D: it is what
+// older hosts (Cubase 5 and its era) and every graphics driver handle without surprises.
+void MbaawkaEditor::parentHierarchyChanged() {
+   #if JUCE_WINDOWS
+    if (auto* peer = getPeer()) {
+        const int sw = peer->getAvailableRenderingEngines().indexOf("Software Renderer");
+        if (sw >= 0 && peer->getCurrentRenderingEngine() != sw) {
+            peer->setCurrentRenderingEngine(sw);
+            mbaawka::journal::note("window: software renderer");
+        }
+    }
+   #endif
 }
 
 MbaawkaEditor::~MbaawkaEditor() {
+    mbaawka::journal::note("window: closed");
     stopTimer();
     juce::LookAndFeel::setDefaultLookAndFeel(nullptr);
     setLookAndFeel(nullptr);

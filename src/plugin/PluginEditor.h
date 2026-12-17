@@ -37,6 +37,7 @@ private:
     float inDb = -100, outDb = -100;
     juce::String lastWarning;
     int tickCount = 0;
+    bool firstPaintNoted = false;
 };
 
 class MbaawkaEditor : public juce::AudioProcessorEditor, private juce::Timer {
@@ -45,6 +46,7 @@ public:
     ~MbaawkaEditor() override;
     void paint(juce::Graphics& g) override { g.fillAll(mbaawka::ui::colours::bg); }
     void resized() override;
+    void parentHierarchyChanged() override;
     void refreshText() { content.refreshText(); }
 private:
     void timerCallback() override;
