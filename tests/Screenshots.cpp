@@ -4,6 +4,7 @@
 #include "../src/plugin/PluginEditor.h"
 #include "../src/core/Lang.h"
 #include <cstdio>
+#include <cstdlib>
 #include <random>
 #if JUCE_LINUX
  #include <dlfcn.h>
@@ -100,7 +101,7 @@ int main() {
             if (l > 0 && mode > 0) continue;
             p.displayMode = mode;
             play(1.5, true);
-            auto img = ed->createComponentSnapshot(ed->getLocalBounds(), true, 1.0f);
+            auto img = ed->createComponentSnapshot(ed->getLocalBounds(), true, std::getenv("MBAAWKA_SHOTS_SCALE") != nullptr ? (float) std::atof(std::getenv("MBAAWKA_SHOTS_SCALE")) : 1.0f);
             const auto f = dir.getChildFile(juce::String("mbaawka_") + langs[l] + "_" + juce::String(mode) + ".png");
             f.deleteFile();
             juce::FileOutputStream os(f);
@@ -115,7 +116,7 @@ int main() {
     p.listenMode = dsp::kListenCompare;
     play(1.0, true);
     {
-        auto img = ed->createComponentSnapshot(ed->getLocalBounds(), true, 1.0f);
+        auto img = ed->createComponentSnapshot(ed->getLocalBounds(), true, std::getenv("MBAAWKA_SHOTS_SCALE") != nullptr ? (float) std::atof(std::getenv("MBAAWKA_SHOTS_SCALE")) : 1.0f);
         const auto f = dir.getChildFile("mbaawka_fr_compare.png");
         f.deleteFile();
         juce::FileOutputStream os(f);

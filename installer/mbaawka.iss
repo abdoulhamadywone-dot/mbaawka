@@ -35,6 +35,13 @@ InfoBeforeFile=readme-install.txt
 UninstallDisplayName=MBAAWKA {#MyAppVersion} — suite de mastering (VST3 32 et 64 bits)
 VersionInfoVersion={#MyAppVersion}
 VersionInfoCompany=Diagnostic Music
+; the MBAAWKA visual: icon of the installer file, pictures shown while installing, icon in "Apps"
+SetupIconFile=..\assets\installer\mbaawka.ico
+UninstallDisplayIcon={app}\mbaawka.ico
+WizardImageFile=..\assets\installer\wizard_164.bmp,..\assets\installer\wizard_205.bmp,..\assets\installer\wizard_246.bmp,..\assets\installer\wizard_287.bmp,..\assets\installer\wizard_328.bmp,..\assets\installer\wizard_410.bmp
+WizardSmallImageFile=..\assets\installer\small_55.bmp,..\assets\installer\small_64.bmp,..\assets\installer\small_69.bmp,..\assets\installer\small_83.bmp,..\assets\installer\small_92.bmp,..\assets\installer\small_110.bmp,..\assets\installer\small_119.bmp,..\assets\installer\small_138.bmp
+WizardImageStretch=no
+DisableWelcomePage=no
 
 [Languages]
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
@@ -56,13 +63,14 @@ Source: "{#Build64}\Standalone\MBAAWKA.exe"; DestDir: "{app}"; Components: stand
 Source: "{#Build32}\Standalone\MBAAWKA.exe"; DestDir: "{app}"; Components: standalone; Check: not Is64BitInstallMode; Flags: ignoreversion
 ; the texts of the interface (French, English, Pulaar, Arabic) — editable to correct a word
 Source: "..\assets\i18n\*.json"; DestDir: "{commonappdata}\Diagnostic Music\MBAAWKA\i18n"; Flags: ignoreversion; Permissions: users-modify
+Source: "..\assets\installer\mbaawka.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\GUIDE.md"; DestDir: "{app}"; DestName: "Guide MBAAWKA.txt"; Flags: ignoreversion
 
 [Dirs]
 Name: "{commonappdata}\Diagnostic Music\MBAAWKA\i18n"; Permissions: users-modify
 
 [Icons]
-Name: "{group}\MBAAWKA"; Filename: "{app}\MBAAWKA.exe"; Components: standalone
+Name: "{group}\MBAAWKA"; Filename: "{app}\MBAAWKA.exe"; IconFilename: "{app}\mbaawka.ico"; Components: standalone
 Name: "{group}\Guide MBAAWKA"; Filename: "{app}\Guide MBAAWKA.txt"
 Name: "{group}\Textes de l'interface (corriger le pulaar)"; Filename: "{commonappdata}\Diagnostic Music\MBAAWKA\i18n"
 Name: "{group}\Désinstaller MBAAWKA"; Filename: "{uninstallexe}"
