@@ -1,4 +1,4 @@
-// MBAAWKA — the look shared with CELLAL, KoraVox and YO WELL: brushed graphite plates, screws, Sahel-style
+// MBAAWKA — the look shared with CELLAL, KoraVox and YO WELL, but on white brushed aluminium: screws, Sahel-style
 // geometric motifs, warm amber, teal LEDs — and raised, machined 3D knobs in the spirit of Waves
 // hardware emulations.
 #pragma once
@@ -24,6 +24,17 @@ const juce::Colour accent2  { 0xffbd742f };   // burnt amber
 const juce::Colour teal     { 0xff69c8bb };
 const juce::Colour red      { 0xffef6860 };
 const juce::Colour cream    { 0xfffff0c7 };
+// MBAAWKA has a white brushed-aluminium face: text engraved on the plates uses these darker inks
+// (screens, combo boxes and buttons stay dark and keep the light colours above)
+const juce::Colour plateHi  { 0xfff4f2ed };
+const juce::Colour plateLo  { 0xffd9d5cd };
+const juce::Colour ink      { 0xff24221e };
+const juce::Colour inkSoft  { 0xff4c473f };
+const juce::Colour inkDim   { 0xff7b7569 };
+const juce::Colour tealInk  { 0xff17806f };
+const juce::Colour amberInk { 0xffa9621a };
+const juce::Colour redInk   { 0xffc0392f };
+const juce::Colour plumInk  { 0xff7b4cae };
 // one colour per band, warm to cool like a sunset over the river
 inline juce::Colour band(int b) {
     static const juce::Colour c[8] = { juce::Colour(0xffef6860), juce::Colour(0xfff08a4b), juce::Colour(0xffe7a64a), juce::Colour(0xffd9c75a),
@@ -35,8 +46,9 @@ inline juce::Colour band(int b) {
 juce::Font font(float size, bool bold = false);
 juce::Font spaced(float size, float kerning, bool bold = false);
 const juce::Image& brushedTexture();
+const juce::Image& brushedLightTexture();   // stronger grain, for the white plates
 void drawScrew(juce::Graphics&, juce::Point<float> c, float r, float angle);
-void drawMotifBand(juce::Graphics&, juce::Rectangle<float> r, float alpha);
+void drawMotifBand(juce::Graphics&, juce::Rectangle<float> r, float alpha, bool onLight = false);
 void drawSwitch(juce::Graphics&, juce::Rectangle<float> track, bool on, bool highlighted);
 void drawLed(juce::Graphics&, juce::Point<float> c, float r, juce::Colour col, bool lit);
 // a module plate with a title bar (amber accent, engraved title, eyebrow), bevels and screws

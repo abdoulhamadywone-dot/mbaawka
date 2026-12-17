@@ -22,6 +22,24 @@ const juce::Image& brushedTexture() {
     return img;
 }
 
+const juce::Image& brushedLightTexture() {
+    static const juce::Image img = [] {
+        juce::Image im(juce::Image::ARGB, 128, 16, true);
+        juce::Random rnd(4321);
+        for (int y = 0; y < im.getHeight(); ++y) {
+            const float rowShade = rnd.nextFloat();          // long horizontal brush strokes
+            for (int x = 0; x < im.getWidth(); ++x) {
+                const float n = rowShade * 0.7f + rnd.nextFloat() * 0.3f;
+                const bool light = (y % 3) == 0;
+                const auto a = (juce::uint8) ((light ? 26 : 5) + (int) (n * (light ? 22.0f : 14.0f)));
+                im.setPixelAt(x, y, light ? juce::Colour::fromRGBA(255, 255, 255, a) : juce::Colour::fromRGBA(70, 62, 50, a));
+            }
+        }
+        return im;
+    }();
+    return img;
+}
+
 void drawScrew(juce::Graphics& g, juce::Point<float> c, float r, float angle) {
     g.setColour(juce::Colours::black.withAlpha(0.55f));
     g.fillEllipse(c.x - r - 0.5f, c.y - r + 0.8f, 2 * r + 1, 2 * r + 1);
@@ -37,7 +55,9 @@ void drawScrew(juce::Graphics& g, juce::Point<float> c, float r, float angle) {
     g.drawLine({ c - d + juce::Point<float>(0.4f, 0.6f), c + d + juce::Point<float>(0.4f, 0.6f) }, 0.5f);
 }
 
-void drawMotifBand(juce::Graphics& g, juce::Rectangle<float> r, float alpha) {
+void drawMotifBand(juce::Graphics& g, juce::Rectangle<float> r, float alpha, bool onLight) {
+    const auto c1 = onLight ? juce::Colour(0xffa86a2a) : colours::accent;
+    const auto c2 = onLight ? juce::Colour(0xff7d5530) : colours::accent2;
     const float h = r.getHeight(), cy = r.getCentreY();
     const float step = h * 1.25f;
     juce::Path lozenges, chevrons;
@@ -47,11 +67,11 @@ void drawMotifBand(juce::Graphics& g, juce::Rectangle<float> r, float alpha) {
         chevrons.startNewSubPath(cx - dw * 0.7f, r.getY() + h * 0.14f); chevrons.lineTo(cx, r.getY() + h * 0.02f); chevrons.lineTo(cx + dw * 0.7f, r.getY() + h * 0.14f);
         chevrons.startNewSubPath(cx - dw * 0.7f, r.getBottom() - h * 0.14f); chevrons.lineTo(cx, r.getBottom() - h * 0.02f); chevrons.lineTo(cx + dw * 0.7f, r.getBottom() - h * 0.14f);
     }
-    g.setColour(colours::accent.withAlpha(alpha));
+    g.setColour(c1.withAlpha(alpha));
     g.strokePath(lozenges, juce::PathStrokeType(1.0f));
-    g.setColour(colours::accent2.withAlpha(alpha * 0.8f));
+    g.setColour(c2.withAlpha(alpha * 0.8f));
     g.strokePath(chevrons, juce::PathStrokeType(0.9f));
-    g.setColour(colours::accent.withAlpha(std::min(1.0f, alpha * 1.3f)));
+    g.setColour(c1.withAlpha(std::min(1.0f, alpha * 1.3f)));
     for (float x = r.getX() - step; x < r.getRight() + step; x += step) {
         g.fillEllipse(x + step * 0.5f - 1.2f, cy - 1.2f, 2.4f, 2.4f);
         g.fillEllipse(x - 0.9f, cy - 0.9f, 1.8f, 1.8f);
@@ -101,20 +121,27 @@ void drawPlate(juce::Graphics& g, juce::Rectangle<float> r, const juce::String& 
                int titleH, float seed, bool selected) {
     r = r.reduced(0.5f);
     const float rad = 10.0f;
-    g.setColour(juce::Colours::black.withAlpha(0.35f));
+    // white brushed aluminium, lit from the top left
+    g.setColour(juce::Colours::black.withAlpha(0.28f));
     g.fillRoundedRectangle(r.translated(0, 2.0f), rad);
-    juce::ColourGradient gr(juce::Colour(0xff393b3c), r.getX(), r.getY(), juce::Colour(0xff2c2d2e), r.getRight(), r.getBottom(), false);
-    gr.addColour(0.09, juce::Colour(0xff2a2c2e));
-    gr.addColour(0.60, juce::Colour(0xff222426));
+    juce::ColourGradient gr(colours::plateHi, r.getX(), r.getY(), colours::plateLo, r.getRight(), r.getBottom(), false);
+    gr.addColour(0.10, juce::Colour(0xffefede7));
+    gr.addColour(0.62, juce::Colour(0xffe2dfd8));
     g.setGradientFill(gr);
     g.fillRoundedRectangle(r, rad);
-    g.setTiledImageFill(brushedTexture(), 0, 0, 1.0f);
+    g.setTiledImageFill(brushedLightTexture(), 0, 0, 1.0f);
     g.fillRoundedRectangle(r, rad);
-    g.setColour(colours::bevel.withAlpha(0.9f));
+    // soft sheen across the plate
+    juce::ColourGradient sheen(juce::Colours::white.withAlpha(0.0f), r.getX(), r.getY(), juce::Colours::white.withAlpha(0.0f), r.getRight(), r.getY(), false);
+    sheen.addColour(0.32, juce::Colours::white.withAlpha(0.22f));
+    sheen.addColour(0.45, juce::Colours::white.withAlpha(0.0f));
+    g.setGradientFill(sheen);
+    g.fillRoundedRectangle(r, rad);
+    g.setColour(juce::Colours::white.withAlpha(0.95f));
     g.drawLine(r.getX() + rad, r.getY() + 1.0f, r.getRight() - rad, r.getY() + 1.0f, 1.0f);
-    g.setColour(juce::Colour(0xff141516));
+    g.setColour(juce::Colour(0xff9b958a));
     g.drawLine(r.getX() + rad, r.getBottom() - 1.0f, r.getRight() - rad, r.getBottom() - 1.0f, 1.0f);
-    g.setColour(selected ? colours::accent.withAlpha(0.85f) : colours::border);
+    g.setColour(selected ? colours::amberInk.withAlpha(0.9f) : juce::Colour(0xff9e988c));
     g.drawRoundedRectangle(r, rad, selected ? 1.6f : 1.0f);
 
     if (titleH > 0) {
@@ -127,19 +154,19 @@ void drawPlate(juce::Graphics& g, juce::Rectangle<float> r, const juce::String& 
         g.fillRoundedRectangle(x0 + 12.0f, ty - 8.0f, 3.0f, 16.0f, 1.5f);
         g.setFont(font(14.0f, true));
         const int titleW = juce::roundToInt(juce::GlyphArrangement::getStringWidth(font(14.0f, true), title)) + 4;
-        g.setColour(juce::Colours::black.withAlpha(0.7f));
-        g.drawText(title, (int) x0 + 23, (int) r.getY() + 1, titleW, titleH, juce::Justification::centredLeft, true);
-        g.setColour(colours::text);
+        g.setColour(juce::Colours::white.withAlpha(0.85f));
+        g.drawText(title, (int) x0 + 22, (int) r.getY() + 1, titleW, titleH, juce::Justification::centredLeft, true);
+        g.setColour(colours::ink);
         g.drawText(title, (int) x0 + 22, (int) r.getY(), titleW, titleH, juce::Justification::centredLeft, true);
         if (eyebrow.isNotEmpty()) {
-            g.setColour(juce::Colour(0xffb4ad9e).withAlpha(0.85f));
+            g.setColour(colours::inkDim);
             g.setFont(spaced(9.5f, 0.11f));
             g.drawText(eyebrow, (int) x0 + 22 + titleW + 8, (int) r.getY(), (int) r.getWidth() - titleW - 44, titleH,
                        juce::Justification::centredRight, true);
         }
-        g.setColour(juce::Colours::black.withAlpha(0.35f));
+        g.setColour(juce::Colours::black.withAlpha(0.16f));
         g.drawLine(r.getX() + 10.0f, r.getY() + (float) titleH - 1.0f, r.getRight() - 10.0f, r.getY() + (float) titleH - 1.0f, 1.0f);
-        g.setColour(juce::Colours::white.withAlpha(0.045f));
+        g.setColour(juce::Colours::white.withAlpha(0.9f));
         g.drawLine(r.getX() + 10.0f, r.getY() + (float) titleH, r.getRight() - 10.0f, r.getY() + (float) titleH, 1.0f);
     }
     const float s = 3.2f, m = 7.0f;
@@ -150,12 +177,14 @@ void drawPlate(juce::Graphics& g, juce::Rectangle<float> r, const juce::String& 
 void drawScreen(juce::Graphics& g, juce::Rectangle<float> r) {
     const float rad = 9.0f;
     // bezel
-    juce::ColourGradient bez(juce::Colour(0xff4a4845), r.getX(), r.getY(), juce::Colour(0xff1c1d1e), r.getX(), r.getBottom(), false);
+    g.setColour(juce::Colours::black.withAlpha(0.25f));
+    g.fillRoundedRectangle(r.translated(0, 2.0f), rad);
+    juce::ColourGradient bez(juce::Colour(0xffe9e6e0), r.getX(), r.getY(), juce::Colour(0xffa8a399), r.getX(), r.getBottom(), false);
     g.setGradientFill(bez);
     g.fillRoundedRectangle(r, rad);
-    g.setTiledImageFill(brushedTexture(), 0, 0, 1.0f);
+    g.setTiledImageFill(brushedLightTexture(), 0, 0, 1.0f);
     g.fillRoundedRectangle(r, rad);
-    g.setColour(juce::Colour(0xff6c6860));
+    g.setColour(juce::Colour(0xff8f897e));
     g.drawRoundedRectangle(r.reduced(0.5f), rad, 1.0f);
     const auto glass = r.reduced(6.0f);
     juce::ColourGradient gl(juce::Colour(0xff15191a), glass.getX(), glass.getY(), juce::Colour(0xff0b0d0e), glass.getX(), glass.getBottom(), false);
@@ -181,9 +210,9 @@ void drawBrandMark(juce::Graphics& g, juce::Rectangle<float> r) {
     }
     g.setColour(colours::accent.withAlpha(0.22f));
     g.strokePath(p, juce::PathStrokeType(4.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    juce::ColourGradient gr(colours::accent2, x, cy, juce::Colour(0xffffd98e), x + w, cy, false);
+    juce::ColourGradient gr(juce::Colour(0xff8c5219), x, cy, juce::Colour(0xffe39a2c), x + w, cy, false);
     g.setGradientFill(gr);
-    g.strokePath(p, juce::PathStrokeType(1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.strokePath(p, juce::PathStrokeType(1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     // the ceiling
     juce::Path dash;
     const float dl[] = { 3.0f, 2.5f };
@@ -191,7 +220,7 @@ void drawBrandMark(juce::Graphics& g, juce::Rectangle<float> r) {
     line.startNewSubPath(x + w * 0.45f, ceilY);
     line.lineTo(x + w, ceilY);
     juce::PathStrokeType(1.0f).createDashedStroke(dash, line, dl, 2);
-    g.setColour(colours::teal.withAlpha(0.85f));
+    g.setColour(colours::tealInk.withAlpha(0.9f));
     g.fillPath(dash);
 }
 
@@ -215,7 +244,7 @@ void drawEar(juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c) {
 LookAndFeel::LookAndFeel() {
     setColour(juce::ResizableWindow::backgroundColourId, colours::bg);
     setColour(juce::Slider::rotarySliderFillColourId, colours::accent);
-    setColour(juce::Slider::textBoxTextColourId, juce::Colour(0xffc0b8aa));
+    setColour(juce::Slider::textBoxTextColourId, colours::ink);
     setColour(juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
     setColour(juce::Label::textColourId, colours::text);
     setColour(juce::ComboBox::backgroundColourId, colours::panel);
@@ -251,8 +280,10 @@ void LookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int w, int h
     const float ringR = r * 0.90f, ringW = std::max(2.0f, r * 0.12f);
     juce::Path track;
     track.addCentredArc(c.x, c.y, ringR, ringR, 0.0f, start, end, true);
-    g.setColour(juce::Colour(0xff3a3a37));
+    g.setColour(juce::Colour(0xffb9b4a9));
     g.strokePath(track, juce::PathStrokeType(ringW, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
+    g.setColour(juce::Colours::black.withAlpha(0.10f));
+    g.strokePath(track, juce::PathStrokeType(1.0f, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
     const auto range = s.getRange();
     const bool bipolar = range.getStart() < 0 && range.getEnd() > 0;
     const float from = bipolar ? start + (end - start) * (float) s.valueToProportionOfLength(0.0) : start;
@@ -267,7 +298,7 @@ void LookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int w, int h
         g.strokePath(val, juce::PathStrokeType(ringW, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
     }
     // scale dots between the ring and the knob
-    g.setColour(juce::Colour(0xffb7a88b).withAlpha(enabled ? 0.45f : 0.2f));
+    g.setColour(colours::inkDim.withAlpha(enabled ? 0.75f : 0.3f));
     const int ticks = r > 20 ? 10 : 6;
     for (int i = 0; i <= ticks; ++i) {
         const float a = start + (end - start) * (float) i / (float) ticks;
@@ -341,7 +372,7 @@ void LookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int w, int h
         g.setColour(acc.withAlpha(0.9f));
         g.fillEllipse(tip.x - pw * 0.55f, tip.y - pw * 0.55f, pw * 1.1f, pw * 1.1f);
     } else {
-        g.setColour(colours::bg.withAlpha(0.45f));
+        g.setColour(colours::plateHi.withAlpha(0.5f));
         g.fillEllipse(c.x - r, c.y - r, r * 2, r * 2);
     }
 }
@@ -378,7 +409,7 @@ void LookAndFeel::drawToggleButton(juce::Graphics& g, juce::ToggleButton& b, boo
     const juce::Rectangle<float> t(r.getX() + 1.0f, r.getCentreY() - th * 0.5f, th * 1.85f, th);
     drawSwitch(g, t, on, hi);
     if (b.getButtonText().isNotEmpty()) {
-        g.setColour(on ? colours::muted : colours::dim);
+        g.setColour(on ? colours::inkSoft : colours::inkDim);
         g.setFont(font(11.5f));
         g.drawText(b.getButtonText(), r.withTrimmedLeft(t.getWidth() + 6.0f), juce::Justification::centredLeft, true);
     }
@@ -459,7 +490,7 @@ void LookAndFeel::positionComboBoxText(juce::ComboBox& box, juce::Label& label) 
 juce::Label* LookAndFeel::createSliderTextBox(juce::Slider& s) {
     auto* l = LookAndFeel_V4::createSliderTextBox(s);
     l->setFont(font(11.0f));
-    l->setColour(juce::Label::textColourId, juce::Colour(0xffc9c1b2));
+    l->setColour(juce::Label::textColourId, colours::ink);
     l->setColour(juce::Label::backgroundColourId, juce::Colours::transparentBlack);
     l->setColour(juce::Label::outlineColourId, juce::Colours::transparentBlack);
     l->setColour(juce::TextEditor::backgroundColourId, colours::panel);
@@ -510,10 +541,10 @@ Knob::Knob(Size s) : size(s) {
     slider.setVelocityBasedMode(false);
     slider.setColour(juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
     slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
-    slider.setColour(juce::Slider::textBoxTextColourId, juce::Colour(0xffc9c1b2));
+    slider.setColour(juce::Slider::textBoxTextColourId, colours::ink);
     label.setJustificationType(juce::Justification::centred);
     label.setFont(font(size == Big ? 12.0f : 11.0f));
-    label.setColour(juce::Label::textColourId, colours::muted);
+    label.setColour(juce::Label::textColourId, colours::inkSoft);
     label.setInterceptsMouseClicks(false, false);
     addAndMakeVisible(slider);
     addAndMakeVisible(label);

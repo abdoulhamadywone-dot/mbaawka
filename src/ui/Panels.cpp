@@ -23,7 +23,7 @@ void Choice::attach(juce::Component& parent, juce::AudioProcessorValueTreeState&
     for (int i = 0; i < items; ++i) box.addItem("-", i + 1);
     att = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(st, id, box);
     caption.setFont(font(10.5f));
-    caption.setColour(juce::Label::textColourId, colours::dim);
+    caption.setColour(juce::Label::textColourId, colours::inkDim);
     caption.setJustificationType(juce::Justification::centredLeft);
     caption.setInterceptsMouseClicks(false, false);
     parent.addAndMakeVisible(caption);
@@ -59,12 +59,12 @@ void ModulePanel::paint(juce::Graphics& g) {
     if (eyebrow.isNotEmpty()) {   // drawn here so it never runs under the power switch
         const int titleW = juce::roundToInt(juce::GlyphArrangement::getStringWidth(font(14.0f, true), title)) + 34;
         const int right = getWidth() - (powerId.isNotEmpty() ? 54 : 16);
-        g.setColour(juce::Colour(0xffb4ad9e).withAlpha(0.85f));
+        g.setColour(colours::inkDim);
         g.setFont(spaced(9.5f, 0.11f));
         g.drawFittedText(eyebrow, titleW, 0, right - titleW, kTitleH, juce::Justification::centredRight, 1, 0.8f);
     }
     if (! on) {
-        g.setColour(colours::bg.withAlpha(0.35f));
+        g.setColour(colours::plateLo.withAlpha(0.45f));
         g.fillRoundedRectangle(getLocalBounds().toFloat().withTrimmedTop((float) kTitleH).reduced(2.0f), 9.0f);
     }
 }
@@ -198,9 +198,9 @@ void DynamicsPanel::layout() {
 
 void DynamicsPanel::paint(juce::Graphics& g) {
     ModulePanel::paint(g);
-    g.setColour(juce::Colours::black.withAlpha(0.35f));
+    g.setColour(juce::Colours::black.withAlpha(0.16f));
     g.drawHorizontalLine(189, 12.0f, (float) getWidth() - 12.0f);
-    g.setColour(juce::Colours::white.withAlpha(0.05f));
+    g.setColour(juce::Colours::white.withAlpha(0.9f));
     g.drawHorizontalLine(190, 12.0f, (float) getWidth() - 12.0f);
 }
 
@@ -343,16 +343,16 @@ void LoudnessPanel::paint(juce::Graphics& g) {
     {
         const juce::String v = haveI ? juce::String(I, 1) : juce::String("--.-");
         const float diff = I - spec.lufs;
-        const auto col = ! haveI ? colours::dim : std::abs(diff) <= 1.0f ? juce::Colour(0xffa8efe3) : diff > 1.0f ? colours::accent : colours::muted;
+        const auto col = ! haveI ? colours::inkDim : std::abs(diff) <= 1.0f ? colours::tealInk : diff > 1.0f ? colours::amberInk : colours::inkSoft;
         g.setFont(font(36.0f, true));
-        g.setColour(juce::Colours::black.withAlpha(0.6f));
-        g.drawText(v, 15, 35, 130, 42, juce::Justification::centredLeft);
+        g.setColour(juce::Colours::white.withAlpha(0.85f));
+        g.drawText(v, 14, 35, 130, 42, juce::Justification::centredLeft);
         g.setColour(col);
         g.drawText(v, 14, 34, 130, 42, juce::Justification::centredLeft);
-        g.setColour(colours::muted);
+        g.setColour(colours::inkSoft);
         g.setFont(spaced(9.5f, 0.1f, true));
         g.drawText("LUFS", 140, 40, (int) W - 152, 14, juce::Justification::centredLeft);
-        g.setColour(colours::dim);
+        g.setColour(colours::inkDim);
         g.setFont(font(10.5f));
         g.drawText(tr(T::Integrated), 140, 55, (int) W - 152, 14, juce::Justification::centredLeft);
     }
@@ -367,13 +367,13 @@ void LoudnessPanel::paint(juce::Graphics& g) {
         g.setGradientFill(grad);
         if (S > -70.0f) g.fillRoundedRectangle(bar.withWidth(bar.getWidth() * frac), 4.0f);
         const float tx = bar.getX() + bar.getWidth() * (18.0f / 24.0f);
-        g.setColour(colours::cream);
+        g.setColour(colours::ink);
         g.fillRect(tx - 1.0f, bar.getY() - 3.0f, 2.0f, bar.getHeight() + 6.0f);
     }
     // numbers
     auto cell = [&](int col, int row, const juce::String& cap, const juce::String& val, juce::Colour c) {
         const int x = 14 + col * ((int) W - 28) / 2, y = 128 + row * 21, w = ((int) W - 28) / 2;
-        g.setColour(colours::dim);
+        g.setColour(colours::inkDim);
         g.setFont(font(10.5f));
         g.drawFittedText(cap, x, y, w - 50, 20, juce::Justification::centredLeft, 1, 0.8f);
         g.setColour(c);
@@ -384,12 +384,12 @@ void LoudnessPanel::paint(juce::Graphics& g) {
     const float tp = 20.0f * std::log10(std::max(t.outTp.load(), 1e-9f));
     const float tpNow = 20.0f * std::log10(std::max(tpRecent, 1e-9f));
     const float corr = t.corr.load();
-    cell(0, 0, tr(T::Momentary), lu(M), colours::text);
-    cell(1, 0, tr(T::ShortTerm), lu(S), colours::text);
-    cell(0, 1, tr(T::Lra), haveI ? juce::String(t.outLra.load(), 1) + " LU" : "--", colours::text);
-    cell(1, 1, tr(T::TruePeak), tp > -90.0f ? juce::String(tp, 1) : "--", tp > spec.tp + 0.05f ? colours::red : colours::text);
-    cell(0, 2, tr(T::Plr), haveI ? juce::String(tp - I, 1) + " dB" : "--", colours::text);
-    cell(1, 2, tr(T::Phase), juce::String(corr, 2), corr < 0.0f ? colours::red : corr < 0.3f ? colours::accent : colours::text);
+    cell(0, 0, tr(T::Momentary), lu(M), colours::ink);
+    cell(1, 0, tr(T::ShortTerm), lu(S), colours::ink);
+    cell(0, 1, tr(T::Lra), haveI ? juce::String(t.outLra.load(), 1) + " LU" : "--", colours::ink);
+    cell(1, 1, tr(T::TruePeak), tp > -90.0f ? juce::String(tp, 1) : "--", tp > spec.tp + 0.05f ? colours::redInk : colours::ink);
+    cell(0, 2, tr(T::Plr), haveI ? juce::String(tp - I, 1) + " dB" : "--", colours::ink);
+    cell(1, 2, tr(T::Phase), juce::String(corr, 2), corr < 0.0f ? colours::redInk : corr < 0.3f ? colours::amberInk : colours::ink);
     juce::ignoreUnused(tpNow);
     // verdict
     {
@@ -401,13 +401,13 @@ void LoudnessPanel::paint(juce::Graphics& g) {
         else if (diff > 1.0f) v = tr(T::VerdictLoud, { { "p", pname }, { "d", juce::String(diff, 1) } });
         else if (diff < -1.0f) v = tr(T::VerdictQuiet, { { "p", pname }, { "d", juce::String(-diff, 1) } });
         else v = tr(T::VerdictOk, { { "p", pname } });
-        g.setColour(colours::muted);
+        g.setColour(colours::inkSoft);
         g.setFont(font(11.0f));
         g.drawFittedText(v, 14, 192, (int) W - 28, 30, juce::Justification::centredLeft, 2, 0.9f);
     }
     // gain reduction meters
     {
-        g.setColour(colours::dim);
+        g.setColour(colours::inkDim);
         g.setFont(spaced(9.0f, 0.1f, true));
         g.drawText(tr(T::Reduction), 14, 224, 120, 12, juce::Justification::centredLeft);
         const T names[5] = { T::GrGlue, T::GrLow, T::GrHigh, T::GrClip, T::GrLim };
@@ -420,7 +420,7 @@ void LoudnessPanel::paint(juce::Graphics& g) {
             const float f = juce::jlimit(0.0f, 1.0f, grShown[i] / 12.0f);
             g.setColour(i == 4 ? colours::red.withAlpha(0.85f) : i == 3 ? colours::accent : juce::Colour(0xffd9c75a));
             if (f > 0.0f) g.fillRoundedRectangle(m.withHeight(m.getHeight() * f), 3.0f);
-            g.setColour(colours::muted);
+            g.setColour(colours::inkSoft);
             g.setFont(font(10.0f));
             g.drawText(tr(names[i]), (int) (x - 6), 276, (int) bw, 12, juce::Justification::centred, true);
             if (grShown[i] > 0.05f) {
@@ -609,10 +609,10 @@ void AssistantPanel::paint(juce::Graphics& g) {
     {
         juce::AttributedString as;
         as.setWordWrap(juce::AttributedString::byWord);
-        as.append(statusText() + "\n", font(12.0f, st == AS::Done), st == AS::Done ? juce::Colour(0xffa8efe3) : colours::text);
+        as.append(statusText() + "\n", font(12.0f, st == AS::Done), st == AS::Done ? colours::tealInk : colours::ink);
         for (const auto& l : findingLines()) {
-            as.append(juce::String::fromUTF8("•  "), font(11.5f, true), colours::accent);
-            as.append(l + "\n", font(11.5f), colours::muted);
+            as.append(juce::String::fromUTF8("•  "), font(11.5f, true), colours::amberInk);
+            as.append(l + "\n", font(11.5f), colours::inkSoft);
         }
         juce::TextLayout tl;
         tl.createLayout(as, (float) textArea.getWidth());
@@ -623,7 +623,7 @@ void AssistantPanel::paint(juce::Graphics& g) {
         tl.draw(g, textArea.toFloat().translated(0.0f, (float) -sc).withHeight(tl.getHeight()));
         g.restoreState();
         if (maxScroll > 0) {
-            g.setColour(colours::dim);
+            g.setColour(colours::inkDim);
             g.setFont(font(10.0f));
             g.drawText(sc < maxScroll ? juce::String::fromUTF8("▾") : juce::String::fromUTF8("▴"), textArea.getRight() - 12, textArea.getBottom() - 12, 12, 12, juce::Justification::centred);
         }
@@ -631,16 +631,16 @@ void AssistantPanel::paint(juce::Graphics& g) {
     // reference
     {
         juce::String line;
-        auto col = colours::dim;
+        auto col = colours::inkDim;
         switch (proc.referenceState()) {
             case MbaawkaProcessor::RefState::Ready: {
                 const auto p = proc.referenceProfile();
                 line = proc.referenceName() + juce::String::fromUTF8("  ·  ") + juce::String(p.lufs, 1) + " LUFS";
-                col = juce::Colour(0xffc9a0f0);
+                col = colours::plumInk;
                 break;
             }
-            case MbaawkaProcessor::RefState::Loading: line = tr(T::RefLoading); col = colours::accent; break;
-            case MbaawkaProcessor::RefState::Failed: line = tr(T::RefFailed) + " : " + juce::File(proc.referencePath()).getFileName(); col = colours::red; break;
+            case MbaawkaProcessor::RefState::Loading: line = tr(T::RefLoading); col = colours::amberInk; break;
+            case MbaawkaProcessor::RefState::Failed: line = tr(T::RefFailed) + " : " + juce::File(proc.referencePath()).getFileName(); col = colours::redInk; break;
             case MbaawkaProcessor::RefState::None:
             default: line = tr(T::RefNone); break;
         }

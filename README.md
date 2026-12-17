@@ -10,6 +10,9 @@
 - Écoutes : Comparer à volume égal, Delta, Mono, Référence.
 - Français, English, Pulaar, العربية.
 
+**1.1.0** : nouvelle façade en aluminium brossé blanc (même disposition, mêmes boutons 3D), pour reconnaître MBAAWKA
+d'un coup d'œil à côté de CELLAL.
+
 Fonctionne entièrement hors ligne ; seule la recherche de mise à jour consulte les versions publiées ici.
 
 Installation : téléchargez `MBAAWKA-x.y.z-Windows-Setup.exe` dans [Releases](https://github.com/abdoulhamadywone-dot/mbaawka/releases/latest).

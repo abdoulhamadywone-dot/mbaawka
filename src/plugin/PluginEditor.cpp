@@ -198,22 +198,25 @@ juce::String MbaawkaContent::warning() const {
 
 void MbaawkaContent::paint(juce::Graphics& g) {
     const float W = (float) kW, H = (float) kH;
-    juce::ColourGradient bg(juce::Colour(0xff292b2c), 0, 0, juce::Colour(0xff242526), W, H, false);
-    bg.addColour(0.48, juce::Colour(0xff17191a));
+    // the frame behind the plates: a slightly darker satin aluminium
+    juce::ColourGradient bg(juce::Colour(0xffcfccc5), 0, 0, juce::Colour(0xffb9b5ac), W, H, false);
+    bg.addColour(0.5, juce::Colour(0xffc4c0b8));
     g.setGradientFill(bg);
+    g.fillAll();
+    g.setTiledImageFill(brushedLightTexture(), 0, 0, 1.0f);
     g.fillAll();
 
     // ---- header plate
     const float hh = 60.0f;
-    juce::ColourGradient hg(juce::Colour(0xff3a3b3b), 0, 0, juce::Colour(0xff202223), 0, hh, false);
-    hg.addColour(0.24, juce::Colour(0xff2b2d2e));
+    juce::ColourGradient hg(juce::Colour(0xfff6f4f0), 0, 0, juce::Colour(0xffd3cfc7), 0, hh, false);
+    hg.addColour(0.30, juce::Colour(0xffeceae4));
     g.setGradientFill(hg);
     g.fillRect(0.0f, 0.0f, W, hh);
-    g.setTiledImageFill(brushedTexture(), 0, 0, 1.0f);
+    g.setTiledImageFill(brushedLightTexture(), 0, 0, 1.0f);
     g.fillRect(0.0f, 0.0f, W, hh);
-    g.setColour(juce::Colour(0xff777168).withAlpha(0.8f));
+    g.setColour(juce::Colours::white);
     g.drawHorizontalLine(0, 0, W);
-    g.setColour(juce::Colour(0xff57534b));
+    g.setColour(juce::Colour(0xff8f897e));
     g.drawHorizontalLine((int) hh - 1, 0, W);
     drawScrew(g, { 9.0f, 9.0f }, 3.0f, 0.6f);
     drawScrew(g, { 9.0f, hh - 9.0f }, 3.0f, 2.1f);
@@ -224,27 +227,27 @@ void MbaawkaContent::paint(juce::Graphics& g) {
     const auto lf = font(26.0f, true).withExtraKerningFactor(0.04f);
     const float lw = juce::GlyphArrangement::getStringWidth(lf, "MBAAWKA");
     g.setFont(lf);
-    g.setColour(juce::Colours::black.withAlpha(0.7f));
-    g.drawText("MBAAWKA", 25, 5, (int) lw + 8, 30, juce::Justification::centredLeft);
-    juce::ColourGradient lg(juce::Colour(0xfffaf5ea), 0, 8, juce::Colour(0xffd9cdb6), 0, 32, false);
+    g.setColour(juce::Colours::white.withAlpha(0.9f));
+    g.drawText("MBAAWKA", 24, 5, (int) lw + 8, 30, juce::Justification::centredLeft);
+    juce::ColourGradient lg(juce::Colour(0xff3a3732), 0, 8, juce::Colour(0xff15140f), 0, 32, false);
     g.setGradientFill(lg);
     g.drawText("MBAAWKA", 24, 4, (int) lw + 8, 30, juce::Justification::centredLeft);
     drawBrandMark(g, { 24.0f + lw + 10.0f, 7.0f, 84.0f, 26.0f });
-    g.setColour(juce::Colour(0xffc2b9a8));
+    g.setColour(colours::inkSoft);
     g.setFont(spaced(9.0f, 0.13f));
     g.drawText(tr(T::Subtitle), 25, 33, 330, 12, juce::Justification::centredLeft);
     g.setFont(font(9.5f));
     const float mbw = juce::GlyphArrangement::getStringWidth(font(9.5f), "Made By ");
-    g.setColour(juce::Colour(0xff8e8a80));
+    g.setColour(colours::inkDim);
     g.drawText("Made By ", 25, 45, 60, 12, juce::Justification::centredLeft);
-    g.setColour(juce::Colour(0xffd6b580));
+    g.setColour(juce::Colour(0xff94601f));
     g.setFont(font(9.5f, true));
     g.drawText("Diagnostic Music (Khus)", 25 + (int) mbw, 45, 200, 12, juce::Justification::centredLeft);
 
     // IN / OUT meters
     auto meter = [&](float y, const juce::String& cap, float dbv) {
         const float x0 = 1126.0f, w = 60.0f;
-        g.setColour(colours::dim);
+        g.setColour(colours::inkSoft);
         g.setFont(spaced(8.5f, 0.1f));
         g.drawText(cap, 1096, (int) y - 5, 28, 10, juce::Justification::centredLeft);
         g.setColour(juce::Colour(0xff111213));
@@ -261,31 +264,37 @@ void MbaawkaContent::paint(juce::Graphics& g) {
 
     // ---- motif bar
     const float by = hh, bh = 36.0f;
-    g.setColour(juce::Colour(0xff151718));
+    juce::ColourGradient mb(juce::Colour(0xffdcd8d0), 0, by, juce::Colour(0xffc9c5bc), 0, by + bh, false);
+    g.setGradientFill(mb);
     g.fillRect(0.0f, by, W, bh);
-    drawMotifBand(g, { 0.0f, by + 3.0f, W, bh - 6.0f }, 0.20f);
-    g.setColour(juce::Colour(0xf0151718));
+    g.setTiledImageFill(brushedLightTexture(), 0, 0, 1.0f);
+    g.fillRect(0.0f, by, W, bh);
+    g.setColour(juce::Colours::black.withAlpha(0.12f));
+    g.drawHorizontalLine((int) by, 0, W);
+    drawMotifBand(g, { 0.0f, by + 3.0f, W, bh - 6.0f }, 0.55f, true);
+    g.setColour(juce::Colour(0xf0303234));
     g.fillRoundedRectangle(tabs[0].getBounds().getUnion(proc.displayMode == 1 ? analyserBox.getBounds() : tabs[2].getBounds()).expanded(6, 3).toFloat(), 6.0f);
     g.fillRoundedRectangle(compareBtn.getBounds().getUnion(refBtn.getBounds()).expanded(6, 3).toFloat(), 6.0f);
-    g.setColour(juce::Colours::black.withAlpha(0.6f));
+    g.setColour(juce::Colours::black.withAlpha(0.22f));
     g.drawHorizontalLine((int) (by + bh) - 1, 0, W);
 
     // ---- footer
     const int fy = kH - 22;
-    g.setColour(juce::Colour(0xff151718));
+    juce::ColourGradient fg(juce::Colour(0xffe4e1da), 0, (float) fy, juce::Colour(0xffcac6bd), 0, H, false);
+    g.setGradientFill(fg);
     g.fillRect(0, fy, kW, kH - fy);
-    g.setColour(juce::Colour(0xff57534b));
+    g.setColour(juce::Colour(0xff8f897e));
     g.drawHorizontalLine(fy, 0, W);
     const auto warn = warning();
     if (warn.isNotEmpty()) {
         const bool blink = (tickCount / 15) % 2 == 0;
-        g.setColour(colours::red.withAlpha(blink ? 1.0f : 0.6f));
+        g.setColour(colours::redInk.withAlpha(blink ? 1.0f : 0.6f));
         g.setFont(font(11.0f, true));
         g.drawText(warn, 280, fy, 620, kH - fy, juce::Justification::centred, true);
         g.setColour(colours::red.withAlpha(0.7f));
         g.drawRoundedRectangle(display.getBounds().toFloat().expanded(1.5f), 10.0f, 1.5f);
     } else {
-        g.setColour(colours::dim);
+        g.setColour(colours::inkDim);
         g.setFont(font(10.0f));
         g.drawText(tr(T::Footer) + juce::String::fromUTF8("  ·  ") + "ITU-R BS.1770-4 / EBU R128  ·  True peak 4x", 280, fy, 620, kH - fy, juce::Justification::centred, true);
     }
@@ -293,7 +302,7 @@ void MbaawkaContent::paint(juce::Graphics& g) {
     const double ms = 1000.0 * proc.getLatencySamples() / std::max(1.0, sr);
     juce::String right = juce::String(sr / 1000.0, std::abs(sr - std::floor(sr / 1000.0) * 1000.0) < 1.0 ? 0 : 1) + " kHz  " + juce::String::fromUTF8("·") + "  "
                          + tr(T::Latency, { { "ms", juce::String(ms, 1) } });
-    g.setColour(colours::muted);
+    g.setColour(colours::inkSoft);
     g.setFont(font(10.0f));
     g.drawText(right, kW - 300, fy, 288, kH - fy, juce::Justification::centredRight, true);
 }
