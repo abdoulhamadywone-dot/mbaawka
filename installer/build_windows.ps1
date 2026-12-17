@@ -75,7 +75,8 @@ try {
         $path = if ($iscc.Source) { $iscc.Source } else { $iscc.FullName }
         & $path "$Root\installer\mbaawka.iss"
         if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
-        Write-Host "`nInstaller: dist\MBAAWKA-1.0.0-Windows-Setup.exe" -ForegroundColor Green
+        $ver = (Select-String -Path "$Root\installer\mbaawka.iss" -Pattern '#define MyAppVersion "([0-9.]+)"').Matches[0].Groups[1].Value
+        Write-Host "`nInstaller: dist\MBAAWKA-$ver-Windows-Setup.exe" -ForegroundColor Green
     } else {
         Write-Host "`n[INFO] Inno Setup (ISCC.exe) not found or single architecture: installer not built." -ForegroundColor Yellow
     }
