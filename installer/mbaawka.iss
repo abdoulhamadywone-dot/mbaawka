@@ -1,0 +1,71 @@
+﻿; MBAAWKA — suite de mastering — Windows installer (Inno Setup 6)
+; Made By Diagnostic Music (Khus)
+; One installer for 32-bit and 64-bit Windows: on 64-bit Windows both plugins are installed, so MBAAWKA
+; appears in 32-bit hosts (Cubase 5 32 bits) and in 64-bit hosts.
+; Build: iscc installer\mbaawka.iss  (after installer\build_windows.ps1 has built x64 and x86)
+
+#define MyAppName "MBAAWKA"
+#define MyAppVersion "1.0.0"
+#define MyAppPublisher "Diagnostic Music (Khus)"
+#define PluginFile "MBAAWKA.vst3"
+#define Build64 "..\build\x64\Mbaawka_artefacts\Release"
+#define Build32 "..\build\x86\Mbaawka_artefacts\Release"
+
+[Setup]
+AppId={{D1EC23D2-04B3-4BD3-8C91-D8C9FB685351}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppVerName={#MyAppName} {#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+DefaultDirName={autopf}\Diagnostic Music\MBAAWKA
+DefaultGroupName=MBAAWKA
+DisableProgramGroupPage=yes
+OutputDir=..\dist
+OutputBaseFilename=MBAAWKA-{#MyAppVersion}-Windows-Setup
+Compression=lzma2/max
+SolidCompression=yes
+ArchitecturesAllowed=x86compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+PrivilegesRequired=admin
+WizardStyle=modern
+CloseApplications=yes
+CloseApplicationsFilter=*.exe,*.dll,*.vst3
+RestartApplications=no
+InfoBeforeFile=readme-install.txt
+UninstallDisplayName=MBAAWKA {#MyAppVersion} — suite de mastering (VST3 32 et 64 bits)
+VersionInfoVersion={#MyAppVersion}
+VersionInfoCompany=Diagnostic Music
+
+[Languages]
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[Types]
+Name: "full"; Description: "Installation complète (VST3 32 et 64 bits + application autonome)"
+Name: "vst3"; Description: "Plugin VST3 seulement (32 et 64 bits)"
+Name: "custom"; Description: "Personnalisée"; Flags: iscustom
+
+[Components]
+Name: "vst3"; Description: "Plugin VST3 32 et 64 bits (Cubase 5 et plus récents, FL Studio, Studio One, Reaper...)"; Types: full vst3 custom; Flags: fixed
+Name: "standalone"; Description: "Application autonome MBAAWKA"; Types: full
+
+[Files]
+Source: "..\dist\plugins\x64\{#PluginFile}"; DestDir: "{commoncf64}\VST3"; Components: vst3; Check: Is64BitInstallMode; Flags: ignoreversion restartreplace
+Source: "..\dist\plugins\x86\{#PluginFile}"; DestDir: "{commoncf32}\VST3"; Components: vst3; Flags: ignoreversion restartreplace
+Source: "{#Build64}\Standalone\MBAAWKA.exe"; DestDir: "{app}"; Components: standalone; Check: Is64BitInstallMode; Flags: ignoreversion
+Source: "{#Build32}\Standalone\MBAAWKA.exe"; DestDir: "{app}"; Components: standalone; Check: not Is64BitInstallMode; Flags: ignoreversion
+; the texts of the interface (French, English, Pulaar, Arabic) — editable to correct a word
+Source: "..\assets\i18n\*.json"; DestDir: "{commonappdata}\Diagnostic Music\MBAAWKA\i18n"; Flags: ignoreversion; Permissions: users-modify
+Source: "..\docs\GUIDE.md"; DestDir: "{app}"; DestName: "Guide MBAAWKA.txt"; Flags: ignoreversion
+
+[Dirs]
+Name: "{commonappdata}\Diagnostic Music\MBAAWKA\i18n"; Permissions: users-modify
+
+[Icons]
+Name: "{group}\MBAAWKA"; Filename: "{app}\MBAAWKA.exe"; Components: standalone
+Name: "{group}\Guide MBAAWKA"; Filename: "{app}\Guide MBAAWKA.txt"
+Name: "{group}\Textes de l'interface (corriger le pulaar)"; Filename: "{commonappdata}\Diagnostic Music\MBAAWKA\i18n"
+Name: "{group}\Désinstaller MBAAWKA"; Filename: "{uninstallexe}"
+
+[Run]
+Filename: "{app}\Guide MBAAWKA.txt"; Description: "Lire le guide (Cubase 5 : où trouver MBAAWKA)"; Flags: postinstall shellexec skipifsilent unchecked
