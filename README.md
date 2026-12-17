@@ -10,6 +10,8 @@
 - Écoutes : Comparer à volume égal, Delta, Mono, Référence.
 - Français, English, Pulaar, العربية.
 
+**1.1.2** : correction de la fermeture de Cubase sur certains ordinateurs : le texte en arabe mêlé de chiffres faisait lire hors de la mémoire (défaut de JUCE 8.0.4, corrigé). Installateur avec l'icône et les images MBAAWKA.
+
 **1.1.1** : correction de la fermeture de Cubase à l'ouverture de MBAAWKA (dessin de la fenêtre par le moteur classique de Windows, plugin protégé contre les ordres inhabituels des logiciels hôtes) et journal de diagnostic.
 
 **1.1.0** : nouvelle façade en aluminium brossé blanc (même disposition, mêmes boutons 3D), pour reconnaître MBAAWKA

@@ -5,6 +5,7 @@
 // Nothing here may crash, hang, read outside a buffer or produce a NaN.
 #include "../src/plugin/PluginProcessor.h"
 #include "../src/core/Params.h"
+#include "../src/core/Lang.h"
 #include <cstdio>
 #include <cmath>
 #include <fstream>
@@ -259,6 +260,23 @@ int main() {
         ed.reset();
         p.reset();                     // removed in the middle of the analysis
         check(true, "plugin removed while the assistant analyses");
+    }
+
+    // ---------------------------------------------------------------- 10. every language, Arabic included
+    // (right-to-left text mixed with numbers made JUCE 8.0.4 read outside a buffer: Cubase closed)
+    {
+        const int saved = lang::language();
+        MbaawkaProcessor p;
+        p.setRateAndBufferSizeDetails(44100.0, 512);
+        p.prepareToPlay(44100.0, 512);
+        juce::AudioBuffer<float> b(2, 512);
+        for (int k = 0; k < 200; ++k) { fillTone(b, 44100.0, pos); p.processBlock(b, midi); }
+        for (int l = 0; l < 4; ++l) {
+            lang::setLanguage(l);
+            showEditor(p, 300, true);
+        }
+        lang::setLanguage(saved);
+        check(true, "window drawn in French, English, Pulaar and Arabic, every view");
     }
 
     std::printf(failures == 0 ? "LIFECYCLE TEST PASSED\n" : "LIFECYCLE TEST FAILED (%d)\n", failures);
