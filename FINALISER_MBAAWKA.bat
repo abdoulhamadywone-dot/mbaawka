@@ -1,6 +1,6 @@
 @echo off
-title MBAAWKA 1.1.3 - installateur et installation
-rem 1) cree dist\MBAAWKA-1.1.3-Windows-Setup.exe (Inno Setup)  2) installe MBAAWKA (VST3 32 + 64 bits)
+title MBAAWKA 1.1.4 - installateur et installation
+rem 1) cree dist\MBAAWKA-1.1.4-Windows-Setup.exe (Inno Setup)  2) installe MBAAWKA (VST3 32 + 64 bits)
 net session >nul 2>&1
 if %errorlevel% neq 0 (
     powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
@@ -8,7 +8,7 @@ if %errorlevel% neq 0 (
 )
 cd /d "%~dp0"
 set "LOG=%~dp0finaliser_log.txt"
-echo MBAAWKA 1.1.3 - finalisation du %date% %time% > "%LOG%"
+echo MBAAWKA 1.1.4 - finalisation du %date% %time% > "%LOG%"
 call :findiscc
 if not defined ISCC (
     if exist "%~dp0..\_outils\innosetup-6.7.4.exe" (
@@ -25,7 +25,7 @@ if not defined ISCC (
 )
 echo ISCC : %ISCC% >> "%LOG%"
 "%ISCC%" "%~dp0installer\mbaawka.iss" >> "%LOG%" 2>&1
-set "SETUP=%~dp0dist\MBAAWKA-1.1.3-Windows-Setup.exe"
+set "SETUP=%~dp0dist\MBAAWKA-1.1.4-Windows-Setup.exe"
 if not exist "%SETUP%" (
     echo ECHEC de la creation de l'installateur >> "%LOG%"
     echo ECHEC de la creation de l installateur - voir finaliser_log.txt
@@ -41,7 +41,7 @@ dir "%CommonProgramW6432%\VST3\MBAAWKA.vst3" >> "%LOG%" 2>&1
 echo FINALISATION TERMINEE >> "%LOG%"
 echo.
 echo ===============================================
-echo   MBAAWKA 1.1.3 est installe.
+echo   MBAAWKA 1.1.4 est installe.
 echo   Cubase 5 : insert ^> Mastering ^> MBAAWKA
 echo ===============================================
 echo.

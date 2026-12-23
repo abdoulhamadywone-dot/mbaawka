@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(Mbaawka
-    VERSION 1.1.3
+    VERSION 1.1.4
     DESCRIPTION "MBAAWKA — suite de mastering. Made By Diagnostic Music (Khus)"
     LANGUAGES C CXX)
 
