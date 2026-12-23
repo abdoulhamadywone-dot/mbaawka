@@ -1,4 +1,4 @@
-MBAAWKA 1.1.2 - suite de mastering
+MBAAWKA 1.1.3 - suite de mastering
 Made By Diagnostic Music (Khus)
 
 Ce programme installe :

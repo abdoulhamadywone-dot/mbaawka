@@ -1,7 +1,7 @@
 @echo off
-title MBAAWKA 1.1.2 - compilation, tests et installation
+title MBAAWKA 1.1.3 - compilation, tests et installation
 cd /d "%~dp0"
-echo MBAAWKA 1.1.2 - Made By Diagnostic Music (Khus)
+echo MBAAWKA 1.1.3 - Made By Diagnostic Music (Khus)
 echo Compilation 64 bits puis 32 bits, tests, installateur : 15 a 30 minutes...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "& { .\installer\build_windows.ps1 *>&1 | Tee-Object -FilePath build_log.txt; exit $LASTEXITCODE }"
 if errorlevel 1 (

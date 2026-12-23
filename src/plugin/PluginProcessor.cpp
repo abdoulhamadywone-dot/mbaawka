@@ -2,6 +2,7 @@
 #include "PluginEditor.h"
 #include "../core/Presets.h"
 #include "../core/Journal.h"
+#include "../core/HostSafe.h"
 
 using namespace mbaawka;
 
@@ -547,4 +548,7 @@ juce::AudioProcessorEditor* MbaawkaProcessor::createEditor() {
     return new MbaawkaEditor(*this);
 }
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new MbaawkaProcessor(); }
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() {
+    dm::keepModuleLoaded();         // see HostSafe.h
+    return new MbaawkaProcessor();
+}
